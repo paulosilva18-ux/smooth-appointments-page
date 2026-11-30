@@ -8,7 +8,7 @@ export function useHorarios() {
     queryKey: ["horarios-barbeiros"],
     queryFn: () => consultar(),
     staleTime: 0,
-    refetchInterval: 30000,
+    refetchInterval: 3000,
     refetchOnWindowFocus: true,
   });
 }

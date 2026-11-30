@@ -259,6 +259,19 @@ function PainelBarbeiro() {
       </header>
 
       <div className="mx-auto max-w-5xl p-6">
+        <nav aria-label="Seções do painel" className="mb-6 flex flex-wrap gap-2">
+          {(["agenda", "horarios", "servicos", "faturamento"] as const).map((t) => (
+            <Button variant={aba === t ? "default" : "outline"}
+              key={t}
+              aria-pressed={aba === t}
+              onClick={() => setAba(t)}
+              className="shrink-0"
+            >
+              {t === "agenda" ? <Calendar /> : t === "horarios" ? <Clock /> : t === "servicos" ? <Scissors /> : <DollarSign />}
+              {t === "agenda" ? "Agendamentos" : t === "horarios" ? "Meus Horários" : t === "servicos" ? "Serviços" : "Faturamento"}
+            </Button>
+          ))}
+        </nav>
         <div className="mb-6">
           <ResumoFaturamento atendimentos={agendamentos} />
         </div>
@@ -268,18 +281,6 @@ function PainelBarbeiro() {
             <button type="button" onClick={aviso.limparNovas} className="text-amber-500 hover:underline">Dispensar</button>
           </div>
         )}
-        <div className="mb-6 flex gap-2 overflow-x-auto">
-          {(["agenda", "horarios", "servicos", "faturamento"] as const).map((t) => (
-            <Button variant={aba === t ? "default" : "outline"}
-              key={t}
-              onClick={() => setAba(t)}
-              className="shrink-0 px-5"
-            >
-              {t === "agenda" ? "Agendamentos" : t === "horarios" ? "Meus horários" : t === "servicos" ? "Serviços" : "Faturamento"}
-            </Button>
-          ))}
-        </div>
-
         {msg && (
           <div className="mb-4 flex items-center gap-2 rounded-lg border border-amber-500/20 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
             <CheckCircle2 className="h-4 w-4" />

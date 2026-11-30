@@ -59,7 +59,7 @@ export function EditorHorarios({
   return (
     <section aria-label={`Horários de ${nome}`} className="space-y-5 text-foreground">
       <h2 className="flex items-center gap-2 text-xl">
-        <Clock className="size-5 text-primary" /> Meus horários · {nome}
+        <Clock className="size-5 text-primary" /> Meus Horários · {nome}
       </h2>
       <div className="flex flex-wrap items-end gap-4">
         <Tabs value={modo} onValueChange={setModo}>

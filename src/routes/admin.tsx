@@ -20,6 +20,7 @@ import {
 import { configuracaoDoBarbeiro, gradeDosTurnos } from "@/lib/horarios";
 import { useHorarios } from "@/lib/useHorarios";
 import { EditorHorarios } from "@/components/barbearia/EditorHorarios";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { duracaoServico, horariosDisponiveis } from "@/lib/duracao";
 import { formatarData, moeda, precoDoServicoEmCentavos } from "@/lib/painel";
 import { classesStatus, rotuloStatus, statusDoDia, useHojeIso } from "@/lib/statusDia";
@@ -29,6 +30,7 @@ import {
   AlertCircle,
   Ban,
   CalendarDays,
+  Clock,
   Filter,
   LogOut,
   Lock,
@@ -109,6 +111,7 @@ function AdminPage() {
 
   const [dia, setDia] = useState(hojeIso());
   const [filtroBarbeiro, setFiltroBarbeiro] = useState<string>("");
+  const [aba, setAba] = useState("agenda");
 
   const { data: agenda, refetch } = useQuery({
     queryKey: ["admin-agenda", perfil?.slug],
@@ -248,7 +251,15 @@ function AdminPage() {
             <button type="button" className={btn} onClick={aviso.limparNovas}>Dispensar</button>
           </div>
         )}
-        <AgendaSecao
+        {!perfil.admin && (
+          <Tabs value={aba} onValueChange={setAba}>
+            <TabsList className="h-auto flex-wrap">
+              <TabsTrigger value="agenda"><CalendarDays className="size-4" /> Agendamentos</TabsTrigger>
+              <TabsTrigger value="horarios"><Clock className="size-4" /> Meus Horários</TabsTrigger>
+            </TabsList>
+          </Tabs>
+        )}
+        {(perfil.admin || aba === "agenda") && <AgendaSecao
           perfilAdmin={perfil.admin}
           perfilNome={perfil.nome}
           dia={dia}
@@ -259,8 +270,8 @@ function AdminPage() {
           bloqueios={filtroBarbeiro ? bloqueios.filter((b) => b.barbeiro === filtroBarbeiro) : bloqueios}
           barbeiros={barbeiros}
           refetch={refetch}
-        />
-        {(perfil.slug === "fabricio" || perfil.slug === "victor") && <EditorHorarios slug={perfil.slug} nome={perfil.nome} reservas={agendamentos} />}
+        />}
+        {aba === "horarios" && (perfil.slug === "fabricio" || perfil.slug === "victor") && <EditorHorarios slug={perfil.slug} nome={perfil.nome} reservas={agendamentos} />}
         {perfil.admin && <GestaoSecao />}
       </div>
     </main>
