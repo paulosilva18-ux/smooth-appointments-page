@@ -27,6 +27,15 @@ describe("admin exclusivo do proprietário", () => {
     mocks.useSession.mockResolvedValue({ data: { barbeiro: "victor" } });
     await expect(exigirEscopo("Fabrício")).rejects.toThrow("NAO_AUTORIZADO");
   });
+  it("Victor pode bloquear apenas a própria agenda", async () => {
+    mocks.useSession.mockResolvedValue({ data: { barbeiro: "victor" } });
+    await expect(exigirEscopo("Victor Paz")).resolves.toMatchObject({ barbeiro: "Victor Paz", perfil: { admin: false } });
+  });
+  it("Fabrício no painel pessoal não pode bloquear a agenda de Victor", async () => {
+    mocks.useSession.mockResolvedValue({ data: { barbeiro: "fabricio", adminAccess: 0 } });
+    await expect(exigirEscopo("Victor Paz")).rejects.toThrow("NAO_AUTORIZADO");
+    await expect(exigirEscopo("Fabrício")).resolves.toMatchObject({ barbeiro: "Fabrício" });
+  });
   it("Victor não pode realizar operações de administração", async () => {
     mocks.useSession.mockResolvedValue({ data: { barbeiro: "victor", adminAccess: 2 } });
     await expect(exigirAdmin()).rejects.toThrow("NAO_AUTORIZADO");

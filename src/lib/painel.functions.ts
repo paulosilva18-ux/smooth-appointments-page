@@ -60,7 +60,14 @@ export const agendaDoBarbeiro = createServerFn({ method: "POST" })
       .order("data", { ascending: true })
       .order("hora", { ascending: true });
     if (error) throw new Error(error.message);
-    return { nome, agendamentos: rows ?? [] };
+    const { data: bloqueios, error: erroBloqueios } = await supabaseAdmin
+      .from("bloqueios")
+      .select("id, data, hora, motivo")
+      .eq("barbeiro", nome)
+      .order("data", { ascending: true })
+      .limit(1000);
+    if (erroBloqueios) throw new Error(erroBloqueios.message);
+    return { nome, agendamentos: rows ?? [], bloqueios: bloqueios ?? [] };
   });
 
 export const cancelarComoBarbeiro = createServerFn({ method: "POST" })

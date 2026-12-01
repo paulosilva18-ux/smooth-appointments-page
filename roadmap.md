@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Adicionar bloqueios independentes por horário, turno e dia nos painéis pessoais e conferir gravação e liberação sem alterar reservas
+
 - [x] Restringir o admin a Fabrício, atualizar a senha protegida e verificar que Victor mantém apenas o próprio acesso sem alterar registros
 
 - [x] Destacar Meus Horários nos dois painéis e no acesso administrativo de cada barbeiro; conferir gravação, retirada e atualização da agenda pública sem alterar reservas

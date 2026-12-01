@@ -17,6 +17,7 @@ import { classesStatus, rotuloStatus, statusDoDia, useHojeIso } from "@/lib/stat
 import { useAvisoAgendamento } from "@/lib/useAvisoAgendamento";
 import { ResumoFaturamento } from "@/components/barbearia/ResumoFaturamento";
 import { EditorHorarios } from "@/components/barbearia/EditorHorarios";
+import { BloqueiosPainel } from "@/components/barbearia/BloqueiosPainel";
 import { useHorarios } from "@/lib/useHorarios";
 import { Button } from "@/components/ui/button";
 import {
@@ -286,6 +287,7 @@ function PainelBarbeiro() {
 
         {aba === "agenda" && (
           <section className="space-y-8">
+            <BloqueiosPainel nome={nome} bloqueios={agendaData?.bloqueios ?? []} atualizar={() => { refetchAgenda(); }} />
             <div>
               <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-white">
                 <Calendar className="h-5 w-5 text-amber-500" />
@@ -340,7 +342,7 @@ function PainelBarbeiro() {
                                 onChange={(e) => setNovaHora(e.target.value)}
                                 className="rounded-lg border border-white/10 bg-[#141414] px-3 py-2 text-sm text-white"
                               >
-                                {horariosDisponiveis(nome, novaData, agendamentos.filter((r) => r.id !== a.id && r.data === novaData), duracaoServico(a.servico), horarios.data).map((h) => (
+                                {horariosDisponiveis(nome, novaData, [...agendamentos.filter((r) => r.id !== a.id && r.data === novaData), ...(agendaData?.bloqueios ?? []).filter((b) => b.data === novaData).map((b) => ({ hora: b.hora ?? "00:00", servico: b.hora ? "Bloqueado (30 min)" : "Bloqueado (24 h)" }))], duracaoServico(a.servico), horarios.data).map((h) => (
                                   <option key={h} value={h}>
                                     {h}
                                   </option>
