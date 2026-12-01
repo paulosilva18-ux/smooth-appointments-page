@@ -53,18 +53,17 @@ const barbeiroInput = z.object({
 export const entrarAdmin = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => loginInput.parse(d))
   .handler(async ({ data }) => {
-    const { SLUG_SENHA, senhaConfere, sessaoPainel, nomeDoSlug } = await import(
+    const { loginAdministrativoPermitido, senhaConfere, sessaoPainel, nomeDoSlug } = await import(
       "@/lib/painel.server"
     );
     const slug = data.usuario.trim().toLowerCase();
-    const envName = SLUG_SENHA[slug];
-    if (!envName) return { ok: false as const };
-    const esperada = process.env[envName];
+    if (!loginAdministrativoPermitido(slug)) return { ok: false as const };
+    const esperada = process.env["SENHA_PAINEL_ADMIN"];
     if (!esperada || !senhaConfere(data.senha, esperada)) return { ok: false as const };
     const sess = await sessaoPainel();
-    await sess.update({ barbeiro: slug });
-    const nome = (await nomeDoSlug(slug)) ?? slug;
-    return { ok: true as const, perfil: { slug, nome, admin: slug === "admin" } };
+    await sess.update({ barbeiro: "fabricio", adminAccess: 2 });
+    const nome = (await nomeDoSlug("fabricio")) ?? "Fabrício";
+    return { ok: true as const, perfil: { slug: "fabricio", nome, admin: true } };
   });
 
 export const sairAdmin = createServerFn({ method: "POST" }).handler(async () => {
@@ -76,7 +75,8 @@ export const sairAdmin = createServerFn({ method: "POST" }).handler(async () => 
 
 export const statusAdmin = createServerFn({ method: "POST" }).handler(async () => {
   const { perfilAtual } = await import("@/lib/painel.server");
-  return { perfil: await perfilAtual() };
+  const perfil = await perfilAtual();
+  return { perfil: perfil?.admin ? perfil : null };
 });
 
 export const agendaAdmin = createServerFn({ method: "POST" })

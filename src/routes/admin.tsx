@@ -167,7 +167,7 @@ function AdminPage() {
               className={input}
               value={usuario}
               onChange={(e) => setUsuario(e.target.value)}
-              placeholder="fabricio, victor ou admin"
+              placeholder="fabricio ou admin"
               autoComplete="username"
             />
           </div>

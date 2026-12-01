@@ -24,11 +24,11 @@ export const entrarPainel = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const { SLUG_SENHA, senhaConfere, sessaoPainel } = await import("@/lib/painel.server");
     const envName = SLUG_SENHA[data.slug];
-    if (!envName) return { ok: false as const };
+    if (!envName || (data.slug !== "fabricio" && data.slug !== "victor")) return { ok: false as const };
     const esperada = process.env[envName];
     if (!esperada || !senhaConfere(data.senha, esperada)) return { ok: false as const };
     const sess = await sessaoPainel();
-    await sess.update({ barbeiro: data.slug });
+    await sess.update({ barbeiro: data.slug, adminAccess: 0 });
     return { ok: true as const };
   });
 

@@ -18,3 +18,4 @@
 - Keep operational data in the existing Lovable Cloud database through server handlers; retain the signed panel-session checks before privileged panel queries so restoration preserves records and access scoping.
 - Persist schedule overrides and extra/withdrawn slots in Cloud through signed, owner-scoped panel handlers; resolve date overrides before weekly overrides in shared duration validation so every booking and rescheduling surface agrees without altering existing reservations.
 - Expose the shared schedule editor through Meus Horários in both panel entry points and refresh the public schedule query every three seconds; this keeps independent edits discoverable and updates open booking forms without reloading.
+- General administration requires a versioned owner grant in the signed panel session, issued only after verifying the admin secret; barber logins clear that grant and legacy shared-admin sessions are rejected to prevent privilege carryover.

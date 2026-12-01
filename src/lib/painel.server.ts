@@ -1,7 +1,15 @@
 import { useSession } from "@tanstack/react-start/server";
 import { createHash, timingSafeEqual } from "node:crypto";
 
-export type PainelSession = { barbeiro?: string };
+export type PainelSession = { barbeiro?: string; adminAccess?: number };
+
+export function podeAdministrar(sessao: PainelSession): boolean {
+  return sessao.barbeiro === "fabricio" && sessao.adminAccess === 2;
+}
+
+export function loginAdministrativoPermitido(slug: string): boolean {
+  return slug === "fabricio" || slug === "admin";
+}
 
 export const SLUG_SENHA: Record<string, string> = {
   fabricio: "SENHA_PAINEL_FABRICIO",
@@ -72,7 +80,9 @@ export async function perfilAtual(): Promise<Perfil | null> {
   if (!slug) return null;
   const nome = await nomeDoSlug(slug);
   if (!nome) return null;
-  return { slug, nome, admin: slug === "admin" };
+  // Old shared admin sessions are no longer valid; only verified owner logins grant access.
+  if (slug === "admin") return null;
+  return { slug, nome, admin: podeAdministrar(sess.data) };
 }
 
 export async function exigirPerfil(): Promise<Perfil> {
