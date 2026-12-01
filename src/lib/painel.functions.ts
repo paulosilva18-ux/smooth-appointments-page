@@ -19,6 +19,17 @@ const remarcarInput = acaoInput.extend({
   hora: z.string().min(1).max(10),
 });
 
+const servicoBarbeiroInput = slugInput.extend({
+  id: z.string().uuid().nullable().optional(),
+  nome: z.string().trim().min(1).max(120),
+  categoria: z.string().trim().min(1).max(80),
+  duracao_min: z.number().int().min(5).max(600),
+  preco: z.number().min(0).max(100000),
+  descricao: z.string().max(300).nullable().optional(),
+  ativo: z.boolean(),
+  ordem: z.number().int().min(0).max(999),
+});
+
 export const entrarPainel = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => loginInput.parse(data))
   .handler(async ({ data }) => {
@@ -110,4 +121,51 @@ export const remarcarComoBarbeiro = createServerFn({ method: "POST" })
     }
     if (!row) return { ok: false as const, motivo: "inexistente" as const };
     return { ok: true as const, agendamento: row };
+  });
+
+export const listarServicosBarbeiro = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) => slugInput.parse(data))
+  .handler(async ({ data }) => {
+    const { exigirBarbeiro } = await import("@/lib/painel.server");
+    await exigirBarbeiro(data.slug);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: servicos, error } = await supabaseAdmin
+      .from("servicos")
+      .select("id, nome, categoria, duracao_min, preco, descricao, ativo, ordem")
+      .order("ordem", { ascending: true });
+    if (error) throw new Error(error.message);
+    return { servicos: servicos ?? [] };
+  });
+
+export const salvarServicoBarbeiro = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) => servicoBarbeiroInput.parse(data))
+  .handler(async ({ data }) => {
+    const { exigirBarbeiro } = await import("@/lib/painel.server");
+    await exigirBarbeiro(data.slug);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const payload = {
+      nome: data.nome,
+      categoria: data.categoria,
+      duracao_min: data.duracao_min,
+      preco: data.preco,
+      descricao: data.descricao ?? null,
+      ativo: data.ativo,
+      ordem: data.ordem,
+    };
+    const { error } = data.id
+      ? await supabaseAdmin.from("servicos").update(payload).eq("id", data.id)
+      : await supabaseAdmin.from("servicos").insert(payload);
+    if (error) throw new Error(error.message);
+    return { ok: true as const };
+  });
+
+export const removerServicoBarbeiro = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) => acaoInput.parse(data))
+  .handler(async ({ data }) => {
+    const { exigirBarbeiro } = await import("@/lib/painel.server");
+    await exigirBarbeiro(data.slug);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("servicos").delete().eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true as const };
   });

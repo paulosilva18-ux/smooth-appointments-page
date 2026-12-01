@@ -10,8 +10,9 @@ export function useCatalogo(): Catalogo {
     queryKey: ["catalogo-publico"],
     queryFn: () => buscar(),
     initialData: CATALOGO_PADRAO,
-    staleTime: 60_000,
-    refetchOnWindowFocus: false,
+    staleTime: 0,
+    refetchInterval: 3000,
+    refetchOnWindowFocus: true,
   });
   return data ?? CATALOGO_PADRAO;
 }

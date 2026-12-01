@@ -11,12 +11,13 @@ import {
   remarcarComoBarbeiro,
 } from "@/lib/painel.functions";
 import { nomePorSlug, formatarData } from "@/lib/painel";
-import { SERVICOS, BARBEIROS } from "@/lib/barbearia";
+import { BARBEIROS } from "@/lib/barbearia";
 import { duracaoServico, horariosDisponiveis } from "@/lib/duracao";
 import { classesStatus, rotuloStatus, statusDoDia, useHojeIso } from "@/lib/statusDia";
 import { useAvisoAgendamento } from "@/lib/useAvisoAgendamento";
 import { ResumoFaturamento } from "@/components/barbearia/ResumoFaturamento";
 import { EditorHorarios } from "@/components/barbearia/EditorHorarios";
+import { EditorServicos } from "@/components/barbearia/EditorServicos";
 import { BloqueiosPainel } from "@/components/barbearia/BloqueiosPainel";
 import { useHorarios } from "@/lib/useHorarios";
 import { Button } from "@/components/ui/button";
@@ -430,34 +431,7 @@ function PainelBarbeiro() {
 
         {aba === "horarios" && (barbeiro === "fabricio" || barbeiro === "victor") && <EditorHorarios slug={barbeiro} nome={nome} reservas={agendamentos} />}
 
-        {aba === "servicos" && (
-          <section>
-            <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-white">
-              <Scissors className="h-5 w-5 text-amber-500" />
-              Tabela de serviços
-            </h2>
-            <div className="overflow-hidden rounded-xl border border-white/10">
-              <table className="w-full text-left text-sm">
-                <thead className="bg-[#1b1b1b] text-stone-400">
-                  <tr>
-                    <th className="px-4 py-3">Serviço</th>
-                    <th className="px-4 py-3">Tempo</th>
-                    <th className="px-4 py-3">Preço</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-white/10 bg-[#141414]">
-                  {SERVICOS.map((s) => (
-                    <tr key={s.nome}>
-                      <td className="px-4 py-3 text-white">{s.nome}</td>
-                      <td className="px-4 py-3 text-stone-400">{s.tempo}</td>
-                      <td className="px-4 py-3 font-medium text-amber-500">{s.preco}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        )}
+        {aba === "servicos" && <EditorServicos slug={barbeiro} />}
 
         {aba === "faturamento" && (
           <section className="space-y-8">

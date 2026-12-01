@@ -62,6 +62,12 @@ export function BookingForm({
   const profissional = barbeiros.find((b) => b.nome === barbeiro) ?? barbeiros[0] ?? { nome: barbeiro };
 
   useEffect(() => {
+    if (servicos.length > 0 && !servicos.some((s) => s.nome === servico)) {
+      setServico(servicos[0]?.nome ?? "");
+    }
+  }, [servicos, servico]);
+
+  useEffect(() => {
     if (!data) {
       setReservas([]);
       return;
