@@ -15,8 +15,7 @@ import { SERVICOS, BARBEIROS } from "@/lib/barbearia";
 import { duracaoServico, horariosDisponiveis } from "@/lib/duracao";
 import { classesStatus, rotuloStatus, statusDoDia, useHojeIso } from "@/lib/statusDia";
 import { useAvisoAgendamento } from "@/lib/useAvisoAgendamento";
-import { ResumoFaturamento, FaturamentoPorServico } from "@/components/barbearia/ResumoFaturamento";
-import { calcularFaturamento } from "@/lib/faturamento";
+import { ResumoFaturamento } from "@/components/barbearia/ResumoFaturamento";
 import { EditorHorarios } from "@/components/barbearia/EditorHorarios";
 import { useHorarios } from "@/lib/useHorarios";
 import { Button } from "@/components/ui/button";
@@ -272,9 +271,6 @@ function PainelBarbeiro() {
             </Button>
           ))}
         </nav>
-        <div className="mb-6">
-          <ResumoFaturamento atendimentos={agendamentos} />
-        </div>
         {aviso.novas > 0 && (
           <div role="alert" className="mb-5 flex items-center justify-between gap-3 rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-200">
             <span>{aviso.novas} novo(s) agendamento(s) na sua agenda.</span>
@@ -463,7 +459,7 @@ function PainelBarbeiro() {
 
         {aba === "faturamento" && (
           <section className="space-y-8">
-            <FaturamentoPorServico resumo={calcularFaturamento(agendamentos, agoraTs)} />
+            <ResumoFaturamento atendimentos={agendamentos} />
           </section>
         )}
       </div>

@@ -44,6 +44,7 @@ import {
   Scissors,
   Trash2,
   Users,
+  DollarSign,
 } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({
@@ -251,15 +252,15 @@ function AdminPage() {
             <button type="button" className={btn} onClick={aviso.limparNovas}>Dispensar</button>
           </div>
         )}
-        {!perfil.admin && (
-          <Tabs value={aba} onValueChange={setAba}>
-            <TabsList className="h-auto flex-wrap">
-              <TabsTrigger value="agenda"><CalendarDays className="size-4" /> Agendamentos</TabsTrigger>
-              <TabsTrigger value="horarios"><Clock className="size-4" /> Meus Horários</TabsTrigger>
-            </TabsList>
-          </Tabs>
-        )}
-        {(perfil.admin || aba === "agenda") && <AgendaSecao
+        <Tabs value={aba} onValueChange={setAba}>
+          <TabsList className="h-auto flex-wrap">
+            <TabsTrigger value="agenda"><CalendarDays className="size-4" /> Agendamentos</TabsTrigger>
+            {!perfil.admin && <TabsTrigger value="horarios"><Clock className="size-4" /> Meus Horários</TabsTrigger>}
+            <TabsTrigger value="faturamento"><DollarSign className="size-4" /> Faturamento</TabsTrigger>
+            {perfil.admin && <TabsTrigger value="gestao"><Users className="size-4" /> Gestão</TabsTrigger>}
+          </TabsList>
+        </Tabs>
+        {aba === "agenda" && <AgendaSecao
           perfilAdmin={perfil.admin}
           perfilNome={perfil.nome}
           dia={dia}
@@ -272,7 +273,12 @@ function AdminPage() {
           refetch={refetch}
         />}
         {aba === "horarios" && (perfil.slug === "fabricio" || perfil.slug === "victor") && <EditorHorarios slug={perfil.slug} nome={perfil.nome} reservas={agendamentos} />}
-        {perfil.admin && <GestaoSecao />}
+        {aba === "faturamento" && (
+          <section aria-label="Faturamento" className="rounded-xl border border-white/10 bg-[#1b1b1b] p-4">
+            <ResumoFaturamento atendimentos={agendamentos} />
+          </section>
+        )}
+        {aba === "gestao" && perfil.admin && <GestaoSecao />}
       </div>
     </main>
   );
@@ -340,7 +346,6 @@ function AgendaSecao({
 
   return (
     <section className="space-y-4">
-      <ResumoFaturamento atendimentos={agendamentos} />
       <div className="flex flex-wrap items-end gap-3 rounded-xl border border-white/10 bg-[#1b1b1b] p-4">
         <div>
           <label className="mb-1 flex items-center gap-2 text-xs uppercase text-stone-400">
