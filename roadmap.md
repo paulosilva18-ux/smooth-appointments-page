@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Simplificar a edição de turnos e horários nos dois painéis, com ações claras e conferência mobile sem alterar reservas
+
 - [x] Adicionar bloqueios independentes por horário, turno e dia nos painéis pessoais e conferir gravação e liberação sem alterar reservas
 
 - [x] Restringir o admin a Fabrício, atualizar a senha protegida e verificar que Victor mantém apenas o próprio acesso sem alterar registros
