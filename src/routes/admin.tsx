@@ -274,8 +274,17 @@ function AdminPage() {
         />}
         {aba === "horarios" && (perfil.slug === "fabricio" || perfil.slug === "victor") && <EditorHorarios slug={perfil.slug} nome={perfil.nome} reservas={agendamentos} />}
         {aba === "faturamento" && (
-          <section aria-label="Faturamento" className="rounded-xl border border-white/10 bg-[#1b1b1b] p-4">
-            <ResumoFaturamento atendimentos={agendamentos} />
+          <section aria-label="Faturamento" className="grid min-w-0 gap-8 xl:grid-cols-2">
+            {(["fabricio", "victor"] as const).map((slug) => {
+              const nome = barbeiros.find((barbeiro) => barbeiro.slug === slug)?.nome
+                ?? (slug === "fabricio" ? "Fabrício" : "Victor Paz");
+              return (
+                <section key={slug} aria-label={`Faturamento de ${nome}`} className="min-w-0 space-y-4">
+                  <h2 className="border-b border-border pb-3 text-xl font-semibold text-foreground">{nome}</h2>
+                  <ResumoFaturamento atendimentos={agendamentos.filter((agendamento) => agendamento.barbeiro === nome)} />
+                </section>
+              );
+            })}
           </section>
         )}
         {aba === "gestao" && perfil.admin && <GestaoSecao />}
